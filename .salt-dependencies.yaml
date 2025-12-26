@@ -1,0 +1,8 @@
+project: salt-stage
+version: 0.1.0
+vendor_dir: vendor
+repositories:
+  - name: incus
+    url: https://someblackmagic.github.io/salt-incus-formula/
+dependencies:
+  incus: 0.3.5

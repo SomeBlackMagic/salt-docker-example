@@ -1,0 +1,63 @@
+############################
+# Editor / OS
+############################
+
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+############################
+# Salt runtime / state
+############################
+
+# cache
+var/cache/
+var/run/
+var/log/
+vendor/
+# PKI / keys
+pki/
+*.pem
+*.key
+*.pub
+
+############################
+# Python
+############################
+
+# venv
+.venv/
+venv/
+
+# bytecode
+__pycache__/
+*.py[cod]
+
+# pip
+pip-wheel-metadata/
+*.egg-info/
+.eggs/
+
+############################
+# Docker
+############################
+
+# локальные override файлы
+docker-compose.override.yml
+
+# build artifacts
+*.log
+
+############################
+# Salt misc
+############################
+
+# job cache
+salt_job_cache/
+salt.pid
+
+# temp
+tmp/
+.tmp/

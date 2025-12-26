@@ -1,0 +1,6 @@
+dependencies:
+  incus:
+    version: 0.3.5
+    repository: incus
+    url: https://github.com/SomeBlackMagic/salt-incus-formula/releases/download/incus-0.3.5/incus-0.3.5.tgz
+    digest: sha256:c11dec953ecedd7982323f40ff164f1b004cf630b1f0c7d0fab9b07eafe55379

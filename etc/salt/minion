@@ -1,0 +1,26 @@
+id: local
+
+file_client: local
+
+cachedir: /workspace/var/cache/salt
+pki_dir: /workspace/pki/salt/minion
+sock_dir: /workspace/var/run/salt
+log_file: /workspace/var/log/salt/minion
+
+fileserver_backend:
+  - roots
+  - bundlefs
+
+# roots
+file_roots:
+  base:
+    - /workspace/srv/salt
+
+pillar_roots:
+  base:
+    - /workspace/srv/pillar
+
+extension_modules: /workspace/srv/salt/_modules
+
+disable_modules:
+  - hardware

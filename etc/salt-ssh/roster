@@ -1,0 +1,154 @@
+#!py
+
+def run():
+    """
+    Generate roster from pillar data
+    """
+    import os
+    import yaml
+    import sys
+
+    roster_data = {}
+
+    # Debug log file
+    debug_log = '/workspace/var/log/salt/roster_debug.log'
+
+    # Get pillar path from master config
+    pillar_path = '/workspace/srv/pillar/ip'
+
+    # Start debug log
+    try:
+        with open(debug_log, 'w') as f:
+            f.write("=== ROSTER GENERATION START ===\n")
+            f.write(f"Pillar path: {pillar_path}\n")
+            f.write(f"Path exists: {os.path.exists(pillar_path)}\n\n")
+    except:
+        pass
+
+    if not os.path.exists(pillar_path):
+        try:
+            with open(debug_log, 'a') as f:
+                f.write("ERROR: Pillar path does not exist!\n")
+        except:
+            pass
+        return roster_data
+
+    # Read all .sls files in ip directory
+    for filename in os.listdir(pillar_path):
+        if filename.endswith('.sls'):
+            file_path = os.path.join(pillar_path, filename)
+
+            try:
+                with open(debug_log, 'a') as f:
+                    f.write(f"\n--- Processing: {filename} ---\n")
+            except:
+                pass
+
+            try:
+                with open(file_path, 'r') as f:
+                    data = yaml.safe_load(f)
+
+                if not data:
+                    try:
+                        with open(debug_log, 'a') as f:
+                            f.write(f"  Empty data in {filename}\n")
+                    except:
+                        pass
+                    continue
+
+                # Process each server in the pillar
+                for server_name, server_data in data.items():
+                    if not isinstance(server_data, dict):
+                        try:
+                            with open(debug_log, 'a') as f:
+                                f.write(f"  Skipping {server_name} - not a dict\n")
+                        except:
+                            pass
+                        continue
+
+                    try:
+                        with open(debug_log, 'a') as f:
+                            f.write(f"\n  Server: {server_name}\n")
+                    except:
+                        pass
+
+                    # Process br0 hosts (public network)
+                    br0_data = server_data.get('br0', {})
+                    br0_hosts = br0_data.get('ip', {})
+
+                    try:
+                        with open(debug_log, 'a') as f:
+                            f.write(f"    br0 hosts: {list(br0_hosts.keys())}\n")
+                    except:
+                        pass
+
+                    for hostname, ip in br0_hosts.items():
+                        roster_data[hostname] = {
+                            'host': ip,
+                            'user': 'root',
+                            'port': 22
+                        }
+                        try:
+                            with open(debug_log, 'a') as f:
+                                f.write(f"      Added: {hostname} -> {ip}\n")
+                        except:
+                            pass
+
+                    # Process br1 hosts (private network with jump host)
+                    br1_data = server_data.get('br1', {})
+                    br1_hosts = br1_data.get('ip', {})
+
+                    try:
+                        with open(debug_log, 'a') as f:
+                            f.write(f"    br1 hosts: {list(br1_hosts.keys())}\n")
+                    except:
+                        pass
+
+                    if br1_hosts:
+                        jump_host = server_name
+
+                        for hostname, ip in br1_hosts.items():
+                            # Skip if it's the same as server name (it's the jump host itself)
+                            if hostname == server_name:
+                                try:
+                                    with open(debug_log, 'a') as f:
+                                        f.write(f"      Skipped: {hostname} (jump host)\n")
+                                except:
+                                    pass
+                                continue
+
+                            roster_data[hostname] = {
+                                'host': ip,
+                                'user': 'root',
+                                'port': 22,
+                                'ssh_options': [
+                                    f'ProxyJump=root@{jump_host}'
+                                ]
+                            }
+                            try:
+                                with open(debug_log, 'a') as f:
+                                    f.write(f"      Added: {hostname} -> {ip} (via {jump_host})\n")
+                            except:
+                                pass
+
+            except Exception as e:
+                try:
+                    with open(debug_log, 'a') as f:
+                        f.write(f"ERROR processing {file_path}: {e}\n")
+                except:
+                    pass
+                continue
+
+    # Write final summary
+    try:
+        with open(debug_log, 'a') as f:
+            f.write("\n\n=== FINAL ROSTER ===\n")
+            f.write(f"Total hosts: {len(roster_data)}\n")
+            f.write(f"Hosts: {list(roster_data.keys())}\n\n")
+            import json
+            f.write(json.dumps(roster_data, indent=2))
+            f.write("\n")
+    except:
+        pass
+
+    return roster_data

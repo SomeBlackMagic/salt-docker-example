@@ -1,0 +1,116 @@
+##### ОСНОВНЫЕ НАСТРОЙКИ ЛОГИРОВАНИЯ #####
+
+# Уровень логирования
+# Возможные значения:
+# quiet, error, warning, info, profile, debug, trace
+log_level: info
+
+# Уровень логирования в файл (может отличаться от stdout)
+log_level_logfile: info
+
+# Уровень логирования для консоли (stderr/stdout)
+log_level_console: info
+
+# Формат логов
+log_fmt_console: "[%(levelname)-8s] %(message)s"
+log_fmt_logfile: "%(asctime)s,%(msecs)03d [%(name)-17s:%(lineno)-4d][%(levelname)-8s][%(process)d] %(message)s"
+
+# Формат даты
+log_datefmt: "%Y-%m-%d %H:%M:%S"
+
+##### ФАЙЛ ЛОГА #####
+
+# Основной файл логов master / salt-ssh
+#log_file: /var/log/salt/master
+
+##### РОТАЦИЯ ЛОГОВ (ВСТРОЕННАЯ) #####
+
+# Максимальный размер лог-файла (в байтах)
+# Пример: 50MB
+# log_rotate_max_bytes: 52428800 #is only supported on Windows
+
+# Количество файлов ротации
+# log_rotate_backup_count: 5 #is only supported on Windows
+
+##### МОДУЛЬНОЕ ЛОГИРОВАНИЕ #####
+
+# Детализация логов для конкретных подсистем
+# Применимо и к salt-ssh
+log_granular_levels:
+  salt: info
+  salt.ssh: info
+  salt.ssh.client: debug
+  salt.client.ssh: debug
+  salt.utils.ssh: debug
+  salt.fileclient: warning
+  salt.loader: warning
+  salt.state: info
+  salt.minion: info
+
+##### ЦВЕТА (КОНСОЛЬ) #####
+
+# Включить/выключить цвета
+color: true
+
+##### QUIET MODE #####
+
+# Полностью отключить логирование
+# (НЕ РЕКОМЕНДУЕТСЯ)
+# log_level: quiet
+
+
+
+ssh_log_file: /workspace/var/log/ssh/out.log
+
+#log_level: info
+#log_level_logfile: info
+#log_fmt_console: '%(asctime)s [%(levelname)-8s] %(name)s: %(message)s'
+
+#ssh_thin_dir: /workspace/var/cache/ssh/thin
+
+cachedir: /workspace/var/cache/ssh
+pki_dir: /workspace/pki/salt
+
+
+fileserver_backend:
+  - roots
+  - bundlefs
+
+file_roots:
+  base:
+    - /workspace/srv/salt
+
+pillar_roots:
+  base:
+    - /workspace/srv/pillar
+
+ssh_options:
+  - 'StrictHostKeyChecking=no'
+  - 'UserKnownHostsFile=/dev/null'
+  - 'IdentityAgent=/ssh-agent/socket'
+
+ssh_config_file: /workspace/etc/salt-ssh/ssh_config
+
+ssh_minion_opts:
+  master_type: disable
+  file_client: local
+  use_superseded:
+    - module.run
+  autoload_dynamic_modules: True
+  autosign_grains: False
+  state_auto_order: True
+  log_file: /tmp/salt-ssh-minion.log
+  log_fmt_console: '%(asctime)s [%(levelname)-8s] %(name)s: %(message)s'
+  log_fmt_logfile: '%(asctime)s [%(levelname)-8s] %(name)s: %(message)s'
+  log_datefmt_console: '%Y-%m-%d %H:%M:%S'
+
+roster_defaults:
+  user: root
+  port: 22
+
+thin_extra_mods: salt_bundle
+
+
+
+disable_modules:
+  - hardware

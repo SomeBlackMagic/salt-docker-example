@@ -1,0 +1,16 @@
+services:
+  salt:
+    build:
+      context: .docker
+      args:
+        UID: ${DOCKER_UID:-1000}
+        GID: ${DOCKER_GID:-1000}
+    user: ${DOCKER_UID:-1000}:${DOCKER_GID:-1000}
+    hostname: salt
+    volumes:
+      - ./var/.bash_history:/home/sre/.bash_history
+      - ./etc/.bash_alias:/home/sre/.bash_alias
+      - $SSH_AUTH_SOCK:/ssh-agent/socket
+      - .:/workspace
+    environment:
+      - SSH_AUTH_SOCK=/ssh-agent/socket
